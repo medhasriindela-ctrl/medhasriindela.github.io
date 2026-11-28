@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Itinerary | Travel Planner</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #63A375; --primary-light: #8ec09b; --secondary: #CA6680; --secondary-light: #e094a7; --accent: #EDC79B; --background: #FFF9F2; --text-color: #172F46; --white: #fff; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--background); color: var(--text-color); line-height: 1.6; }
+        h1, h2, h3 { font-family: 'Playfair Display', serif; margin-bottom: 1rem; }
+        
+        /* Global Focus States */
+        a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+            outline: 3px solid var(--primary) !important;
+            outline-offset: 2px !important;
+        }
+
+        /* Nav */
+        .site-header { background-color: var(--background); padding: 1rem; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .navbar { display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto; position: relative; }
+        .logo { display: flex; align-items: center; gap: 0.5rem; font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; color: var(--text-color); text-decoration: none; }
+        .menu-toggle { background: none; border: none; cursor: pointer; padding: 0.5rem; display: flex; flex-direction: column; gap: 6px; z-index: 101; }
+        .hamburger-line { display: block; width: 30px; height: 3px; background-color: var(--text-color); border-radius: 3px; transition: transform 0.3s ease, opacity 0.3s ease; }
+        .menu-toggle[aria-expanded="true"] .top { transform: translateY(9px) rotate(45deg); }
+        .menu-toggle[aria-expanded="true"] .middle { opacity: 0; }
+        .menu-toggle[aria-expanded="true"] .bottom { transform: translateY(-9px) rotate(-45deg); }
+        .nav-links { display: none; list-style: none; flex-direction: column; width: 100%; position: absolute; top: 100%; left: 0; background-color: var(--background); padding: 1rem; box-shadow: 0 10px 15px rgba(0,0,0,0.05); border-top: 1px solid #eee; }
+        .nav-links.active { display: flex; }
+        .nav-item { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; color: var(--text-color); font-weight: 600; padding: 1rem 0.5rem; border-bottom: 1px solid #eee; }
+        .nav-item:hover, .nav-item:focus { color: var(--primary); background-color: var(--white); border-radius: 8px; }
+        .nav-icon { font-size: 1.25rem; }
+        @media (min-width: 768px) {
+            .menu-toggle { display: none; }
+            .nav-links { display: flex; flex-direction: row; position: static; width: auto; padding: 0; box-shadow: none; border: none; background: transparent; gap: 1.5rem; }
+            .nav-item { border-bottom: none; padding: 0.5rem 1rem; flex-direction: column; gap: 0.25rem; font-size: 0.875rem; border-radius: 8px; }
+        }
+
+        /* Layout */
+        main { max-width: 900px; margin: 0 auto; padding: 3rem 1rem; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.75rem 2rem; border: none; border-radius: 50px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; text-decoration: none; }
+        .btn-secondary { background-color: var(--secondary); color: var(--white); }
+        .btn-secondary:hover, .btn-secondary:focus { background-color: var(--secondary-light); transform: translateY(-2px); box-shadow: 0 4px 8px rgba(202, 102, 128, 0.3); }
+
+        /* 2-Column Grid for Desktop */
+        .itinerary-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Media Query for Side-by-Side layout */
+        @media (min-width: 900px) {
+            .itinerary-grid {
+                grid-template-columns: 1fr 1fr;
+                align-items: start;
+            }
+        }
+
+        /* Search Bar */
+        .search-section { background: var(--white); padding: 1.5rem; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); border-left: 6px solid var(--primary); }
+        .search-bar { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-direction: column; }
+        @media (min-width: 400px) { .search-bar { flex-direction: row; } }
+        .search-bar input { flex: 1; padding: 0.75rem; border: 2px solid #ddd; border-radius: 8px; font-family: inherit; font-size: 1rem; }
+        .search-bar button { padding: 0.75rem 1.5rem; border: none; border-radius: 8px; background: var(--text-color); color: var(--white); cursor: pointer; font-weight: 600; transition: background 0.3s; }
+        .search-bar button:hover { background: var(--primary); }
+        
+        .recommendations { display: none; padding: 1rem; background: #f0f9f4; border-radius: 8px; border-left: 4px solid var(--primary); margin-top: 1rem; }
+        .recommendations ul { list-style-position: inside; margin-top: 0.5rem; }
+
+        /* General Checklist */
+        .checklist-section { background: var(--white); padding: 1.5rem; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .checklist { list-style: none; margin-top: 1rem; }
+        .checklist li { padding: 0.75rem 0; border-bottom: 1px solid #eee; display: flex; align-items: center; gap: 0.5rem; }
+        .checklist input[type="checkbox"] { width: 1.2rem; height: 1.2rem; cursor: pointer; accent-color: var(--primary); }
+
+        /* New Trip Planner (Drops down under Search) */
+        .trip-planner { display: none; background: var(--white); padding: 2rem; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); margin-bottom: 2rem; border-left: 6px solid var(--secondary); animation: slideDown 0.3s ease; }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .planner-grid { display: flex; flex-direction: column; gap: 1.5rem; margin-bottom: 1.5rem; }
+        @media (min-width: 600px) { .planner-grid { flex-direction: row; } }
+        .planner-box { flex: 1; background: var(--background); padding: 1rem; border-radius: 8px; border: 1px solid #eee; }
+        .planner-box h4 { margin-bottom: 0.5rem; font-family: 'Playfair Display', serif; }
+        
+        /* Calendar */
+        .calendar-btn { display: inline-flex; align-items: center; gap: 0.5rem; background: var(--white); border: 2px solid var(--primary); color: var(--primary); padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; font-weight: 600; }
+        .calendar-popup { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--white); padding: 2rem; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); z-index: 200; border: 2px solid var(--primary); text-align: center; }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 1rem; }
+        .calendar-grid span { padding: 0.5rem; background: var(--background); border-radius: 4px; font-size: 0.875rem; cursor: pointer; }
+        .calendar-grid span:hover { background: var(--primary-light); color: white; }
+        .calendar-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 199; }
+        .close-calendar { margin-top: 1rem; background: var(--secondary); color: white; border: none; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; }
+
+        .site-footer { text-align: center; padding: 2rem; background-color: var(--text-color); color: var(--background); font-size: 0.875rem; margin-top: 3rem; }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <nav class="navbar" aria-label="Main Navigation">
+            <a href="index.html" class="logo"><span aria-hidden="true">🌍</span> TravelPlanner</a>
+            <button class="menu-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation menu">
+                <span class="hamburger-line top"></span><span class="hamburger-line middle"></span><span class="hamburger-line bottom"></span>
+            </button>
+            <ul class="nav-links" id="nav-menu">
+                <li><a href="index.html" class="nav-item"><span class="nav-icon" aria-hidden="true">🏡</span><span class="nav-text">Home</span></a></li>
+                <li><a href="itinerary.html" class="nav-item"><span class="nav-icon" aria-hidden="true">🗺️</span><span class="nav-text">Itinerary</span></a></li>
+                <li><a href="services.html" class="nav-item"><span class="nav-icon" aria-hidden="true">📞</span><span class="nav-text">Services</span></a></li>
+                <li><a href="profile.html" class="nav-item"><span class="nav-icon" aria-hidden="true">👤</span><span class="nav-text">Profile</span></a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <div class="page-header">
+            <h1>My Itinerary</h1>
+            <button class="btn btn-secondary" onclick="togglePlanner()"><span aria-hidden="true">➕</span> Add New Trip</button>
+        </div>
+
+        <!-- 2-COLUMN GRID: Search & General Checklist -->
+        <div class="itinerary-grid">
+            
+            <!-- Left Column: Search -->
+            <section class="search-section">
+                <h3>Planning a Trip?</h3>
+                <p style="margin-bottom: 1rem; font-size: 0.95rem;">Type in your destination and we'll recommend what to bring.</p>
+                <div class="search-bar">
+                    <input type="text" id="destinationInput" placeholder="e.g. Paris, Alaska, Italy" aria-label="Destination">
+                    <button onclick="getRecommendations()">Search</button>
+                </div>
+                <div id="recommendationBox" class="recommendations" aria-live="polite">
+                    <strong>Recommended items for your trip:</strong>
+                    <ul id="recommendationList"></ul>
+                </div>
+            </section>
+
+            <!-- Right Column: General Checklist -->
+            <section class="checklist-section">
+                <h2>General Packing Checklist</h2>
+                <ul class="checklist">
+                    <li><input type="checkbox" id="item1"> <label for="item1">Passport / ID</label></li>
+                    <li><input type="checkbox" id="item2"> <label for="item2">Toothbrush & Toiletries</label></li>
+                    <li><input type="checkbox" id="item3"> <label for="item3">Phone Charger</label></li>
+                    <li><input type="checkbox" id="item4"> <label for="item4">Comfortable Shoes</label></li>
+                    <li><input type="checkbox" id="item5"> <label for="item5">Travel Insurance Documents</label></li>
+                </ul>
+            </section>
+
+        </div>
+
+        <!-- TRIP PLANNER (Sits under the search section) -->
+        <section id="tripPlanner" class="trip-planner">
+            <h2>New Trip Planner</h2>
+            <div class="planner-grid">
+                <div class="planner-box">
+                    <h4>Dates & Transport</h4>
+                    <p><strong>Start Date:</strong></p>
+                    <button class="calendar-btn" onclick="openCalendar()"><span aria-hidden="true">📅</span> Click to select date</button>
+                    <p style="margin-top: 1rem;"><strong>End Date:</strong></p>
+                    <button class="calendar-btn" onclick="openCalendar()"><span aria-hidden="true">📅</span> Click to select date</button>
+                    <br><br>
+                    <h4>Flights / Transport</h4>
+                    <input type="text" id="tripFlights" placeholder="e.g. Flight AA123 to Paris" style="width: 100%; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; margin-bottom: 1rem;">
+                </div>
+                <div class="planner-box">
+                    <h4>Hotel</h4>
+                    <input type="text" id="tripHotel" placeholder="Hotel Name & Confirmation" style="width: 100%; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; margin-bottom: 1rem;">
+                    
+                    <h4>Trip Name</h4>
+                    <input type="text" id="tripName" placeholder="e.g. Summer in Paris" style="width: 100%; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; margin-bottom: 1rem;">
+                    
+                    <button class="btn btn-secondary" style="width: 100%;" onclick="saveTrip()">Save Trip to Profile</button>
+                </div>
+            </div>
+            <div class="planner-box">
+                <h4>Itinerary Notes</h4>
+                <textarea placeholder="Add daily activities, places to visit, and notes here..." style="width: 100%; height: 100px; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; font-family: inherit;"></textarea>
+            </div>
+        </section>
+    </main>
+
+    <!-- Calendar Overlay -->
+    <div class="calendar-overlay" id="calendarOverlay" onclick="closeCalendar()"></div>
+    <div class="calendar-popup" id="calendarPopup">
+        <h3>Select a Date</h3>
+        <div class="calendar-grid">
+            <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+            <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span>
+            <span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span>
+        </div>
+        <button class="close-calendar" onclick="closeCalendar()">Close</button>
+    </div>
+
+    <footer class="site-footer"><p>&copy; 2024 TravelPlanner. All rights reserved.</p></footer>
+
+    <script>
+        // Menu Logic
+        document.addEventListener('DOMContentLoaded', function () {
+            var menuToggle = document.querySelector('.menu-toggle');
+            var navMenu = document.querySelector('.nav-links');
+            menuToggle.addEventListener('click', function () {
+                var isExpanded = menuToggle.getAttribute('aria-expanded') === 'true';
+                menuToggle.setAttribute('aria-expanded', !isExpanded);
+                navMenu.classList.toggle('active');
+            });
+        });
+
+        // Toggle Planner (Shows directly under search)
+        function togglePlanner() {
+            var planner = document.getElementById('tripPlanner');
+            if (planner.style.display === 'block') {
+                planner.style.display = 'none';
+            } else {
+                planner.style.display = 'block';
+                // Scroll directly to the planner
+                planner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        // Calendar Logic
+        function openCalendar() {
+            document.getElementById('calendarOverlay').style.display = 'block';
+            document.getElementById('calendarPopup').style.display = 'block';
+        }
+        function closeCalendar() {
+            document.getElementById('calendarOverlay').style.display = 'none';
+            document.getElementById('calendarPopup').style.display = 'none';
+        }
+
+        // Recommendation Logic
+        function getRecommendations() {
+            var destination = document.getElementById('destinationInput').value.toLowerCase().trim();
+            var box = document.getElementById('recommendationBox');
+            var list = document.getElementById('recommendationList');
+            if (!destination) { alert("Please enter a destination."); return; }
+
+            list.innerHTML = "";
+            var items = [];
+
+            if (destination.includes('paris') || destination.includes('france')) {
+                items = ['Comfortable walking shoes', 'Chic outfit for dinners', 'Museum pass', 'Universal adapter (Type C/E)', 'Small umbrella'];
+            } else if (destination.includes('italy') || destination.includes('rome') || destination.includes('venice')) {
+                items = ['Modest clothing for churches', 'Comfortable walking shoes (cobblestones)', 'Reusable water bottle', 'Train tickets', 'Sunscreen'];
+            } else if (destination.includes('japan') || destination.includes('tokyo')) {
+                items = ['JR Rail Pass', 'Pocket Wi-Fi / SIM card', 'Cash (many places are cash-only)', 'Slip-on shoes', 'Universal adapter (Type A)'];
+            } else if (destination.includes('alaska')) {
+                items = ['Heavy winter coat', 'Waterproof boots', 'Thermal layers', 'Binoculars (for wildlife)', 'Gloves & beanie'];
+            } else if (destination.includes('hawaii')) {
+                items = ['Reef-safe sunscreen', 'Swimsuit', 'Flip flops', 'Light rain jacket', 'Snorkel gear'];
+            } else {
+                items = ['Passport / ID', 'Universal power adapter', 'Comfortable walking shoes', 'Basic toiletries', 'Weather-appropriate clothing'];
+            }
+
+            items.forEach(function(item) {
+                var li = document.createElement('li');
+                li.textContent = item;
+                list.appendChild(li);
+            });
+            box.style.display = 'block';
+        }
+
+        // Save Trip Logic (Sends to Profile Page)
+        function saveTrip() {
+            var name = document.getElementById('tripName').value || "My New Trip";
+            var flights = document.getElementById('tripFlights').value;
+            var hotel = document.getElementById('tripHotel').value;
+            
+            var trips = JSON.parse(localStorage.getItem('travel_trips')) || [];
+            trips.push({
+                name: name,
+                dates: "Upcoming", 
+                flights: flights,
+                hotel: hotel
+            });
+            
+            localStorage.setItem('travel_trips', JSON.stringify(trips));
+            alert("Trip saved! Go to your Profile page to see it.");
+            
+            // Reset form
+            document.getElementById('tripName').value = '';
+            document.getElementById('tripFlights').value = '';
+            document.getElementById('tripHotel').value = '';
+            togglePlanner(); // Close planner
+        }
+    </script>
+</body>
+</html>
