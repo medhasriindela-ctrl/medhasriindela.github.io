@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home | Travel Planner</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --primary: #63A375; 
+            --primary-light: #8ec09b; 
+            --secondary: #CA6680; 
+            --accent: #EDC79B; 
+            --background: #FFF9F2; 
+            --text-color: #172F46; 
+            --white: #ffffff; 
+            --gray: #f4f4f4;
+            --border-color: #e0e0e0;
+            --salmon: #E09B9B;
+        }
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        html, body { height: 100%; }
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: var(--background); 
+            color: var(--text-color); 
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+        }
+        main { flex: 1; }
+
+        h1, h2, h3, h4 { font-family: 'Playfair Display', serif; margin-bottom: 0.5rem; }
+        
+        /* --- ANIMATIONS --- */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(-2deg); }
+            50% { transform: translateY(-12px) rotate(-2deg); }
+            100% { transform: translateY(0px) rotate(-2deg); }
+        }
+        @keyframes stamp {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .animate-slide { animation: slideUp 0.8s ease forwards; }
+
+        /* Navigation */
+        .site-header { background-color: var(--background); padding: 1rem; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .navbar { display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto; position: relative; }
+        .logo { display: flex; align-items: center; gap: 0.5rem; font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; color: var(--text-color); text-decoration: none; }
+        .menu-toggle { background: none; border: none; cursor: pointer; padding: 0.5rem; display: flex; flex-direction: column; gap: 6px; z-index: 101; }
+        .hamburger-line { display: block; width: 30px; height: 3px; background-color: var(--text-color); border-radius: 3px; transition: transform 0.3s ease, opacity 0.3s ease; }
+        .menu-toggle[aria-expanded="true"] .top { transform: translateY(9px) rotate(45deg); }
+        .menu-toggle[aria-expanded="true"] .middle { opacity: 0; }
+        .menu-toggle[aria-expanded="true"] .bottom { transform: translateY(-9px) rotate(-45deg); }
+        .nav-links { display: none; list-style: none; flex-direction: column; width: 100%; position: absolute; top: 100%; left: 0; background-color: var(--background); padding: 1rem; box-shadow: 0 10px 15px rgba(0,0,0,0.05); border-top: 1px solid #eee; }
+        .nav-links.active { display: flex; }
+        .nav-item { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; color: var(--text-color); font-weight: 600; padding: 1rem 0.5rem; border-bottom: 1px solid #eee; }
+        .nav-item:hover, .nav-item:focus { color: var(--primary); background-color: var(--white); border-radius: 8px; }
+        @media (min-width: 768px) {
+            .menu-toggle { display: none; }
+            .nav-links { display: flex; flex-direction: row; position: static; width: auto; padding: 0; box-shadow: none; border: none; background: transparent; gap: 1.5rem; }
+            .nav-item { border-bottom: none; padding: 0.5rem 1rem; flex-direction: column; gap: 0.25rem; font-size: 0.875rem; border-radius: 8px; }
+        }
+
+        /* --- HERO SECTION --- */
+        .hero-section {
+            position: relative;
+            background-color: var(--text-color);
+            padding: 4rem 1rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 600px;
+            overflow: hidden;
+        }
+        /* Layered background shapes */
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0; right: 0; bottom: 0; left: 40%;
+            background: url('https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80') center/cover;
+            clip-path: polygon(20% 0, 100% 0, 100% 100%, 0% 100%);
+            opacity: 0.8;
+        }
+        .hero-content { 
+            position: relative; 
+            z-index: 2;
+            max-width: 1000px; 
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+        .hero-text {
+            background: var(--background);
+            padding: 2.5rem;
+            border-radius: 0 40px 40px 0;
+            box-shadow: 10px 10px 30px rgba(0,0,0,0.2);
+            border-left: 8px solid var(--secondary);
+            max-width: 600px;
+            animation: slideUp 0.8s ease forwards;
+        }
+        .hero-text h1 { font-size: 2.8rem; line-height: 1.1; margin-bottom: 1rem; color: var(--text-color); }
+        .hero-text h1 span { font-style: italic; color: var(--secondary); }
+        .hero-text p { font-size: 1.1rem; margin-bottom: 1.5rem; color: #555; }
+        
+        /* Unique Search Bar */
+        .search-bar { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 0.5rem; 
+            background: var(--white); 
+            padding: 0.75rem; 
+            border-radius: 50px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); 
+            width: 100%; 
+            border: 2px solid var(--accent);
+        }
+        @media (min-width: 600px) { .search-bar { flex-direction: row; align-items: center; } }
+        .search-bar input { flex: 1; padding: 0.75rem 1.5rem; border: none; background: transparent; font-family: inherit; font-size: 1rem; color: var(--text-color); outline: none; }
+        .search-bar input::placeholder { color: #999; }
+        .search-bar button { padding: 0.75rem 2rem; border: none; border-radius: 50px; background: var(--primary); color: var(--white); font-weight: 600; cursor: pointer; transition: background 0.3s, transform 0.2s; }
+        .search-bar button:hover { background: var(--primary-light); transform: scale(1.05); }
+
+        /* --- HOW IT WORKS --- */
+        .how-it-works { padding: 5rem 1rem; max-width: 1100px; margin: 0 auto; }
+        .section-title { text-align: center; margin-bottom: 3rem; }
+        .features-grid { 
+            display: grid; 
+            grid-template-columns: 1fr; 
+            gap: 1.5rem; 
+        }
+        @media (min-width: 768px) { 
+            .features-grid { 
+                grid-template-columns: 1fr 1fr; 
+                grid-template-rows: auto auto;
+            } 
+            .feature-large { grid-row: span 2; }
+        }
+        .feature-card { 
+            background: var(--white); 
+            padding: 2.5rem; 
+            border-radius: 24px; 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04); 
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+        .feature-large { background: var(--primary); color: var(--white); }
+        .feature-large h3 { color: var(--white); }
+        .feature-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+        .feature-card h3 { font-size: 1.4rem; margin-bottom: 0.5rem; }
+        .feature-card p { font-size: 1rem; opacity: 0.9; }
+
+        /* --- FEATURED CARDS --- */
+        .featured-section { padding: 5rem 1rem; background: var(--white); }
+        .featured-content { max-width: 1100px; margin: 0 auto; }
+        .trip-cards { display: grid; grid-template-columns: 1fr; gap: 2.5rem; margin-top: 2rem; }
+        @media (min-width: 768px) { .trip-cards { grid-template-columns: repeat(3, 1fr); } }
+        
+        .trip-card { 
+            background: var(--background); 
+            border-radius: 16px; 
+            position: relative; 
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            transition: transform 0.3s;
+        }
+        .trip-card:hover { transform: translateY(-8px); }
+        
+        /* Ticket Cutouts */
+        .trip-card::before, .trip-card::after {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background-color: var(--white);
+            border-radius: 50%;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 2;
+        }
+        .trip-card::before { left: -12px; }
+        .trip-card::after { right: -12px; }
+        
+        .card-image { height: 180px; background-size: cover; background-position: center; border-radius: 16px 16px 0 0; }
+        .card-content { padding: 1.5rem; border-top: 2px dashed #ccc; position: relative; }
+        .trip-tags { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; flex-wrap: wrap; }
+        .tag { background: var(--text-color); color: var(--white); font-size: 0.7rem; padding: 0.25rem 0.75rem; border-radius: 20px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
+        .tag-budget { background: var(--accent); color: var(--text-color); }
+        .trip-card h3 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+        .trip-card p { font-size: 0.9rem; color: #666; }
+        .card-link { display: block; margin-top: 1rem; color: var(--secondary); font-weight: 700; text-decoration: none; font-size: 0.9rem; }
+
+        /* --- PREVIEW SECTION --- */
+        .preview-section { padding: 6rem 1rem; max-width: 1100px; margin: 0 auto; position: relative; }
+        .preview-bg { 
+            position: absolute; 
+            top: 50%; left: 0; right: 0; height: 300px; 
+            background: var(--accent); 
+            transform: skewY(-3deg) translateY(-50%); 
+            z-index: 0;
+            border-radius: 40px;
+        }
+        .preview-content { 
+            position: relative; 
+            z-index: 1; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 3rem; 
+            align-items: center; 
+        }
+        @media (min-width: 768px) { .preview-content { flex-direction: row; } }
+        
+        .preview-text { flex: 1; background: var(--white); padding: 2.5rem; border-radius: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .preview-text h2 { margin-bottom: 1rem; }
+        .preview-text ul { list-style-position: inside; margin-bottom: 2rem; color: #555; }
+        .preview-text li { margin-bottom: 0.5rem; font-weight: 600; }
+        
+        /* Navy Blue Button */
+        .btn-navy {
+            display: inline-block;
+            text-decoration: none;
+            padding: 0.85rem 2.5rem;
+            background: var(--text-color);
+            color: var(--white);
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1rem;
+            border: 2px solid var(--text-color);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(23, 47, 70, 0.2);
+        }
+        .btn-navy:hover, .btn-navy:focus {
+            background: #2a4a6b;
+            border-color: #2a4a6b;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(23, 47, 70, 0.3);
+        }
+
+        /* Mockup UI */
+        .preview-image { flex: 1; width: 100%; background: var(--white); border-radius: 12px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); padding: 1rem; animation: float 6s ease-in-out infinite; border: 1px solid #ddd; }
+        .mock-ui { background: var(--background); border-radius: 8px; padding: 1rem; border: 1px solid #eee; }
+        .mock-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ddd; padding-bottom: 0.5rem; margin-bottom: 1rem; }
+        .mock-title { font-weight: 700; font-size: 0.9rem; font-family: 'Playfair Display', serif; }
+        .mock-dots { display: flex; gap: 4px; }
+        .mock-dot { width: 10px; height: 10px; border-radius: 50%; }
+        .mock-item { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; font-size: 0.85rem; background: white; padding: 0.5rem; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .mock-check { color: var(--primary); font-weight: bold; }
+
+        /* --- TRUST SECTION (Dusty Salmon) --- */
+        .trust-section { 
+            background-color: var(--salmon); 
+            color: var(--text-color); 
+            padding: 4rem 1rem; 
+            text-align: center; 
+            border-top: 1px solid #C58282;
+            border-bottom: 1px solid #C58282;
+        }
+        
+        .trust-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 2rem; margin-top: 2rem; max-width: 800px; margin-left: auto; margin-right: auto; }
+        
+        .stat-circle { 
+            text-align: center; 
+            border: 2px dashed rgba(23, 47, 70, 0.4);
+            padding: 1.5rem 2rem; 
+            border-radius: 50%; 
+            width: 150px; height: 150px; 
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            transition: all 0.3s ease;
+            background-color: rgba(255, 255, 255, 0.4);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        
+        .stat-circle:hover { animation: stamp 0.5s ease; border-color: var(--text-color); background-color: rgba(255, 255, 255, 0.6); }
+        
+        .stat-number { font-size: 1.8rem; font-weight: 700; color: var(--text-color); line-height: 1; margin-bottom: 0.25rem;}
+        .stat-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-color); font-weight: 600; }
+        
+        .trust-reviews { margin-top: 3rem; font-style: italic; font-size: 1.1rem; color: var(--text-color); font-weight: 600; }
+
+        /* Footer */
+        .site-footer { 
+            text-align: center; 
+            padding: 2rem; 
+            background-color: var(--text-color); 
+            color: var(--white); 
+            font-size: 0.875rem; 
+            border-top: 4px solid var(--primary);
+        }
+
+        /* --- DARK MODE SUPPORT --- */
+        @media (prefers-color-scheme: dark) {
+            .trust-section {
+                background-color: #8A5A5A; /* Darker muted salmon */
+                color: var(--white);
+                border-color: #6B4545;
+            }
+            .stat-circle {
+                background-color: rgba(0, 0, 0, 0.2);
+                border-color: rgba(255, 255, 255, 0.4);
+            }
+            .stat-label, .trust-reviews, .stat-number {
+                color: var(--white);
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <nav class="navbar" aria-label="Main Navigation">
+            <a href="index.html" class="logo"><span aria-hidden="true">🌍</span> TravelPlanner</a>
+            <button class="menu-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation menu">
+                <span class="hamburger-line top"></span><span class="hamburger-line middle"></span><span class="hamburger-line bottom"></span>
+            </button>
+            <ul class="nav-links" id="nav-menu">
+                <li><a href="index.html" class="nav-item"><span class="nav-icon" aria-hidden="true">🏡</span><span class="nav-text">Home</span></a></li>
+                <li><a href="itinerary.html" class="nav-item"><span class="nav-icon" aria-hidden="true">🗺️</span><span class="nav-text">Itinerary</span></a></li>
+                <li><a href="services.html" class="nav-item"><span class="nav-icon" aria-hidden="true">📞</span><span class="nav-text">Services</span></a></li>
+                <li><a href="profile.html" class="nav-item"><span class="nav-icon" aria-hidden="true">👤</span><span class="nav-text">Profile</span></a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <!-- HERO SECTION -->
+        <section class="hero-section">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <h1>Don't just travel.<br><span>Wander with purpose.</span></h1>
+                    <p>Build custom itineraries, discover hidden gems, and keep all your travel details in one beautiful, organized space.</p>
+                    
+                    <div class="search-bar">
+                        <input type="text" placeholder="Where to?" aria-label="Destination">
+                        <button onclick="window.location.href='itinerary.html'">Start Planning →</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- HOW IT WORKS -->
+        <section class="how-it-works">
+            <div class="section-title">
+                <h2>The Journey Starts Here</h2>
+                <p>Three steps to your next adventure.</p>
+            </div>
+            <div class="features-grid">
+                <!-- Large Item -->
+                <div class="feature-card feature-large animate-slide" style="animation-delay: 0.1s;">
+                    <div class="feature-icon">🗺️</div>
+                    <h3>1. Dream & Discover</h3>
+                    <p>Search for your dream location. Let our smart tools suggest the best time to go, local hidden gems, and what to pack based on the season.</p>
+                </div>
+                <!-- Small Item 1 -->
+                <div class="feature-card animate-slide" style="animation-delay: 0.3s;">
+                    <div class="feature-icon">⚙️</div>
+                    <h3>2. Customize</h3>
+                    <p>Drag and drop activities. Set your budget and build a day-by-day itinerary that fits your exact pace.</p>
+                </div>
+                <!-- Small Item 2 -->
+                <div class="feature-card animate-slide" style="animation-delay: 0.5s;">
+                    <div class="feature-icon">🚀</div>
+                    <h3>3. Book & Go</h3>
+                    <p>Connect with expert advisors to book your trip, or save it to your profile to share with friends.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- FEATURED TRIPS -->
+        <section class="featured-section">
+            <div class="featured-content">
+                <div class="section-title">
+                    <h2>Featured Routes</h2>
+                    <p>Get inspired by our most popular itineraries.</p>
+                </div>
+                <div class="trip-cards">
+                    <!-- Card 1 -->
+                    <article class="trip-card">
+                        <div class="card-image" style="background-image: url('https://images.unsplash.com/photo-1499856871958-5b9627545d1a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');"></div>
+                        <div class="card-content">
+                            <div class="trip-tags">
+                                <span class="tag">7 Days</span>
+                                <span class="tag tag-budget">$$ Moderate</span>
+                            </div>
+                            <h3>Classic Parisian Week</h3>
+                            <p>The Louvre, Eiffel Tower, and hidden cafes.</p>
+                            <a href="itinerary.html" class="card-link">View Route →</a>
+                        </div>
+                    </article>
+                    <!-- Card 2 -->
+                    <article class="trip-card">
+                        <div class="card-image" style="background-image: url('https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');"></div>
+                        <div class="card-content">
+                            <div class="trip-tags">
+                                <span class="tag">10 Days</span>
+                                <span class="tag tag-budget">$$$ Luxury</span>
+                            </div>
+                            <h3>Tokyo Food & Culture</h3>
+                            <p>From Michelin-star sushi to ancient temples.</p>
+                            <a href="itinerary.html" class="card-link">View Route →</a>
+                        </div>
+                    </article>
+                    <!-- Card 3 -->
+                    <article class="trip-card">
+                        <div class="card-image" style="background-image: url('https://images.unsplash.com/photo-1537996194471-e657df975ab4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');"></div>
+                        <div class="card-content">
+                            <div class="trip-tags">
+                                <span class="tag">5 Days</span>
+                                <span class="tag tag-budget">$ Budget</span>
+                            </div>
+                            <h3>Bali Backpacker</h3>
+                            <p>Waterfalls, rice terraces, and beach clubs.</p>
+                            <a href="itinerary.html" class="card-link">View Route →</a>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- PREVIEW SECTION -->
+        <section class="preview-section">
+            <div class="preview-bg"></div>
+            <div class="preview-content">
+                <div class="preview-text">
+                    <h2>Visualize Your Perfect Trip</h2>
+                    <p style="margin-bottom: 1rem;">Our interactive itinerary builder makes it easy to map out your days and track your budget.</p>
+                    <ul>
+                        <li>✔️ Drag-and-drop scheduling</li>
+                        <li>✔️ Automatic packing lists</li>
+                        <li>✔️ Interactive map view</li>
+                    </ul>
+                    <a href="itinerary.html" class="btn-navy">Try the Planner</a>
+                </div>
+                <div class="preview-image">
+                    <div class="mock-ui">
+                        <div class="mock-header">
+                            <div class="mock-title">My Paris Itinerary</div>
+                            <div class="mock-dots"><div class="mock-dot" style="background: #CA6680;"></div><div class="mock-dot" style="background: #EDC79B;"></div><div class="mock-dot" style="background: #63A375;"></div></div>
+                        </div>
+                        <div class="mock-item"><span class="mock-check">✔</span> 9:00 AM - Louvre Museum</div>
+                        <div class="mock-item"><span class="mock-check">✔</span> 1:00 PM - Lunch at Cafe Marly</div>
+                        <div class="mock-item"><span class="mock-check">✔</span> 4:00 PM - Eiffel Tower Summit</div>
+                        <div class="mock-item"><span class="mock-check">✔</span> 7:00 PM - Seine River Cruise</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TRUST SECTION -->
+        <section class="trust-section">
+            <h2>Trusted by Travelers Worldwide</h2>
+            <div class="trust-stats">
+                <div class="stat-circle">
+                    <div class="stat-number">50K+</div>
+                    <div class="stat-label">Trips Planned</div>
+                </div>
+                <div class="stat-circle">
+                    <div class="stat-number">4.9/5</div>
+                    <div class="stat-label">Average Rating</div>
+                </div>
+                <div class="stat-circle">
+                    <div class="stat-number">120+</div>
+                    <div class="stat-label">Expert Advisors</div>
+                </div>
+            </div>
+            <p class="trust-reviews">"TravelPlanner took the stress out of our Europe trip. We had every day mapped out perfectly!" — Sarah M.</p>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <p>&copy; 2024 TravelPlanner. All rights reserved.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var menuToggle = document.querySelector('.menu-toggle');
+            var navMenu = document.querySelector('.nav-links');
+            menuToggle.addEventListener('click', function () {
+                var isExpanded = menuToggle.getAttribute('aria-expanded') === 'true';
+                menuToggle.setAttribute('aria-expanded', !isExpanded);
+                navMenu.classList.toggle('active');
+            });
+        });
+    </script>
+</body>
+</html>
